@@ -23,6 +23,8 @@
     .profile-photo img { display: block; width: 100%; height: auto; }
     .membership-feature { padding: 12px 0 56px; }
     .membership-box { display: grid; grid-template-columns: 1.2fr .8fr; gap: 24px; align-items: center; padding: 30px 28px; border: 1px solid rgba(116,228,223,.22); border-radius: 24px; background: linear-gradient(135deg, rgba(8,17,31,.8), rgba(15,32,46,.7)); }
+    .membership-box { transition: transform .24s ease, border-color .24s ease; }
+    .membership-box:hover { transform: translateY(-2px); border-color: rgba(116,228,223,.42); }
     .membership-box h2 { margin: 0 0 12px; font-size: clamp(2rem, 4vw, 3rem); }
     .membership-box p { max-width: 560px; margin: 0; color: var(--muted); font-size: 1.03rem; }
     .membership-box .eyebrow { margin-bottom: 14px; }
@@ -30,6 +32,48 @@
     .membership-badge-card { display: flex; justify-content: center; align-items: center; padding: 12px; border: 1px solid rgba(116,228,223,.22); border-radius: 16px; background: rgba(8,17,31,.5); transition: transform .2s ease, border-color .2s ease; }
     .membership-badge-card:hover, .membership-badge-card:focus-visible { border-color: rgba(116,228,223,.7); transform: translateY(-2px); outline: none; }
     .membership-badge-card img { display: block; width: min(100%, 360px); height: auto; border-radius: 12px; }
+    .site-nav a { display: inline-block; transition: color .2s ease, transform .2s ease; }
+    .site-nav a:hover { transform: translateY(-1px); }
+    .hero-actions .button:hover, .cv-section .button:hover { transform: translateY(-2px) scale(1.015); }
+    .profile-photo { transition: transform .25s ease, border-color .25s ease; }
+    .profile-photo:hover { transform: scale(1.015); border-color: rgba(116,228,223,.32); }
+    .cv-section { transition: opacity .6s ease, transform .6s ease; }
+    .cv-section.motion-reveal-pending { opacity: 0; transform: translateY(10px); }
+    .cv-section.motion-reveal-pending.is-visible { opacity: 1; transform: translateY(0); }
+    .home-motion .hero-copy > .eyebrow { animation: home-fade-in .48s ease-out backwards; }
+    .home-motion .hero-copy > h1 { animation: home-rise-in .72s cubic-bezier(.2,.7,.25,1) .1s backwards; }
+    .home-motion .hero-subtitle { animation: home-rise-in .58s ease-out .27s backwards; }
+    .home-motion .hero .hero-actions .button:first-child { animation: home-rise-in .5s ease-out .42s backwards; }
+    .home-motion .hero .hero-actions .button:last-child { animation: home-rise-in .5s ease-out .52s backwards; }
+    .home-motion .profile-photo { animation: portrait-reveal .72s cubic-bezier(.2,.7,.25,1) .32s backwards; }
+    .home-motion .membership-box { animation: home-rise-in .62s ease-out .76s backwards; }
+    @keyframes home-fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes home-rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes portrait-reveal { from { opacity: 0; transform: scale(.975); } to { opacity: 1; transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .home-motion .hero-copy > .eyebrow, .home-motion .hero-copy > h1, .home-motion .hero-subtitle,
+      .home-motion .hero .hero-actions .button, .home-motion .profile-photo, .home-motion .membership-box {
+        animation: none !important;
+      }
+      .cv-section, .cv-section.motion-reveal-pending, .cv-section.motion-reveal-pending.is-visible {
+        opacity: 1 !important; transform: none !important; transition: none !important;
+      }
+    }
+    @media (max-width: 850px) {
+      .hero { grid-template-columns: 1fr; padding-block: 75px; }
+      .hero-visual { min-height: 330px; }
+      .profile-photo { width: min(220px, 46vw); max-width: 220px; aspect-ratio: 3 / 4; margin: 0 auto 18px; }
+      .orbit-one { width: 300px; height: 160px; }
+      .orbit-two { width: 200px; height: 300px; }
+    }
+    @media (max-width: 620px) {
+      .profile-photo { width: min(180px, 44vw); max-width: 180px; }
+      .footer-wrap > div { flex-wrap: wrap; }
+    }
+    @media (max-width: 360px) {
+      .orbit-one { width: 240px; height: 130px; }
+      .orbit-two { width: 190px; height: 260px; }
+    }
     @media (max-width: 760px) { .membership-box { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -90,7 +134,7 @@
       </div>
     </section>
 
-    <section class="container" style="padding:0 0 70px" aria-labelledby="cv-title">
+    <section class="container cv-section" style="padding:0 0 70px" aria-labelledby="cv-title">
       <h2 id="cv-title">Curriculum Vitae</h2>
       <p class="hero-text">View my CV online, then download a copy from the CV page for a more detailed professional summary.</p>
       <div class="hero-actions">
@@ -112,6 +156,28 @@
       </div>
     </div>
   </footer>
+  <script>
+    (() => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      document.documentElement.classList.add('home-motion');
+
+      const cvSection = document.querySelector('.cv-section');
+      if (!cvSection || !('IntersectionObserver' in window)) return;
+
+      const observer = new IntersectionObserver((entries, activeObserver) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            activeObserver.unobserve(entry.target);
+          }
+        }
+      }, { threshold: 0.15 });
+
+      cvSection.classList.add('motion-reveal-pending');
+      observer.observe(cvSection);
+    })();
+  </script>
 </body>
 </html>
 
